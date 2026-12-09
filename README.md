@@ -126,4 +126,4 @@ Never upload your `.env` file or API credentials to GitHub.
 
 **Nishitha Rachapudi**
 
-GitHub: https://github.com/nishithaR-dev
+
