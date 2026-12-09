@@ -6,7 +6,7 @@ import nodemailer from "nodemailer";
 const app = new Elysia()
   .use(
     cors({
-      origin: "http://localhost:3000",
+      origin: process.env.FRONTEND_URL || "http://localhost:3000",
     })
   )
   .get("/", () => {
@@ -23,16 +23,25 @@ const app = new Elysia()
       message: string;
     };
 
+    // Validate required fields.
     if (!name || !email || !phone || !date || !message) {
       set.status = 400;
-      return { success: false, message: "Please fill in all fields." };
+      return {
+        success: false,
+        message: "Please fill in all fields.",
+      };
     }
 
+    // Validate email format.
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       set.status = 400;
-      return { success: false, message: "Please enter a valid email address." };
+      return {
+        success: false,
+        message: "Please enter a valid email address.",
+      };
     }
 
+    // Read email settings from environment variables.
     const smtpUser = process.env.SMTP_USER;
     const smtpPassword = process.env.SMTP_PASSWORD;
     const receiverEmail = process.env.RECEIVER_EMAIL;
@@ -104,6 +113,7 @@ Aurelia Residences Team
       };
     } catch (error) {
       console.error("Email sending failed:", error);
+
       set.status = 500;
 
       return {
@@ -112,6 +122,6 @@ Aurelia Residences Team
       };
     }
   })
-  .listen(3001);
+  .listen(Number(process.env.PORT) || 3001);
 
-console.log("Aurelia backend running at http://localhost:3001");
+console.log("Aurelia backend started successfully!");
