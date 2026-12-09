@@ -1,7 +1,6 @@
 
 import { Elysia } from "elysia";
 import cors from "@elysiajs/cors";
-import nodemailer from "nodemailer";
 
 const app = new Elysia()
   .use(
@@ -23,7 +22,6 @@ const app = new Elysia()
       message: string;
     };
 
-    // Validate required fields
     if (!name || !email || !phone || !date || !message) {
       set.status = 400;
       return {
@@ -32,7 +30,6 @@ const app = new Elysia()
       };
     }
 
-    // Validate email address
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       set.status = 400;
       return {
@@ -41,40 +38,30 @@ const app = new Elysia()
       };
     }
 
-    const smtpUser = process.env.SMTP_USER;
-    const smtpPassword = process.env.SMTP_PASSWORD;
+    const apiKey = process.env.RESEND_API_KEY;
     const receiverEmail = process.env.RECEIVER_EMAIL;
 
-    if (!smtpUser || !smtpPassword || !receiverEmail) {
+    if (!apiKey || !receiverEmail) {
       set.status = 500;
       return {
         success: false,
-        message: "Email service is not configured yet.",
+        message: "Email service is not configured.",
       };
     }
 
     try {
-      // Gmail SMTP connection
-      const transporter = nodemailer.createTransport({
-        host: "smtp.gmail.com",
-        port: 465,
-        secure: true,
-        connectionTimeout: 30000,
-        greetingTimeout: 30000,
-        socketTimeout: 60000,
-        auth: {
-          user: smtpUser,
-          pass: smtpPassword,
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
         },
-      });
-
-      // Send booking notification to Aurelia team
-      await transporter.sendMail({
-        from: smtpUser,
-        to: receiverEmail,
-        replyTo: email,
-        subject: "New Aurelia Residences Visit Booking",
-        text: `
+        body: JSON.stringify({
+          from: "Aurelia Residences <onboarding@resend.dev>",
+          to: [receiverEmail],
+          reply_to: email,
+          subject: "New Aurelia Residences Visit Booking",
+          text: `
 New visit enquiry
 
 Name: ${name}
@@ -84,33 +71,20 @@ Preferred Visit Date: ${date}
 
 Message:
 ${message}
-        `,
+          `,
+        }),
       });
 
-      // Send confirmation email to customer
-      await transporter.sendMail({
-        from: smtpUser,
-        to: email,
-        subject: "Your Visit Request - Aurelia Residences",
-        text: `
-Dear ${name},
+      const result = await response.json();
 
-Thank you for your interest in Aurelia Residences!
-
-We have successfully received your private visit request.
-
-Your booking details:
-
-Name: ${name}
-Preferred Visit Date: ${date}
-Phone: ${phone}
-
-Our team will contact you soon to confirm your visit.
-
-Thank you,
-Aurelia Residences Team
-        `,
-      });
+      if (!response.ok) {
+        console.error("Resend email error:", result);
+        set.status = 500;
+        return {
+          success: false,
+          message: "Unable to send your request right now. Please try again.",
+        };
+      }
 
       return {
         success: true,
@@ -118,9 +92,7 @@ Aurelia Residences Team
       };
     } catch (error) {
       console.error("Email sending failed:", error);
-
       set.status = 500;
-
       return {
         success: false,
         message: "Unable to send your request right now. Please try again.",
