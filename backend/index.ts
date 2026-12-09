@@ -23,7 +23,7 @@ const app = new Elysia()
       message: string;
     };
 
-    // Validate required fields.
+    // Validate required fields
     if (!name || !email || !phone || !date || !message) {
       set.status = 400;
       return {
@@ -32,7 +32,7 @@ const app = new Elysia()
       };
     }
 
-    // Validate email format.
+    // Validate email address
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       set.status = 400;
       return {
@@ -41,7 +41,6 @@ const app = new Elysia()
       };
     }
 
-    // Read email settings from environment variables.
     const smtpUser = process.env.SMTP_USER;
     const smtpPassword = process.env.SMTP_PASSWORD;
     const receiverEmail = process.env.RECEIVER_EMAIL;
@@ -55,15 +54,21 @@ const app = new Elysia()
     }
 
     try {
+      // Gmail SMTP connection
       const transporter = nodemailer.createTransport({
-        service: "gmail",
+        host: "smtp.gmail.com",
+        port: 465,
+        secure: true,
+        connectionTimeout: 30000,
+        greetingTimeout: 30000,
+        socketTimeout: 60000,
         auth: {
           user: smtpUser,
           pass: smtpPassword,
         },
       });
 
-      // Email 1: Send booking details to Aurelia.
+      // Send booking notification to Aurelia team
       await transporter.sendMail({
         from: smtpUser,
         to: receiverEmail,
@@ -82,7 +87,7 @@ ${message}
         `,
       });
 
-      // Email 2: Send confirmation to the customer.
+      // Send confirmation email to customer
       await transporter.sendMail({
         from: smtpUser,
         to: email,
