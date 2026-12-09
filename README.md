@@ -13,11 +13,11 @@ Aurelia Residences provides an immersive property exploration experience where v
 - Interactive floor selection.
 - Apartment listings with property details.
 - Apartment floor plan previews.
-- 360-degree interactive room tours.
+- Interactive 3D room tours.
 - Booking form for private visits.
 - Backend API for booking submissions.
-- Email notifications to the property team.
-- Automatic booking confirmation emails to customers.
+- Email notifications to the property team using Resend API.
+- Form validation and booking submission feedback.
 
 ## Technology Stack
 
@@ -33,8 +33,7 @@ Aurelia Residences provides an immersive property exploration experience where v
 ### Backend
 - Bun
 - Elysia
-- Nodemailer
-- Gmail SMTP
+- Resend API
 
 ## Project Structure
 
@@ -42,6 +41,7 @@ Aurelia Residences provides an immersive property exploration experience where v
 aurelia-residences/
 ├── frontend/
 │   ├── app/
+│   │   └── components/
 │   └── package.json
 ├── backend/
 │   ├── index.ts
@@ -84,12 +84,13 @@ cd backend
 bun install
 ```
 
-Create a `.env` file inside the backend folder:
+Create a `.env` file inside the backend folder with:
 
 ```env
-SMTP_USER=your_gmail@gmail.com
-SMTP_PASSWORD=your_google_app_password
-RECEIVER_EMAIL=your_gmail@gmail.com
+PORT=3001
+RESEND_API_KEY=your_resend_api_key
+RECEIVER_EMAIL=your_email@example.com
+FRONTEND_URL=http://localhost:3000
 ```
 
 Start the backend:
@@ -102,13 +103,24 @@ Backend runs at: http://localhost:3001
 
 ## Booking Email Configuration
 
-The booking form sends customer enquiries to the configured property email address.
+The booking form submits visitor enquiries to the backend API.
 
-Customers also receive an automatic confirmation email.
+The backend validates the submitted details and uses the Resend API to send booking notifications to the configured property team email address.
 
-Gmail SMTP requires a Google App Password.
+The current Resend test sender supports delivery only to a verified email address. Sending confirmation emails to arbitrary visitor email addresses requires a verified sending domain and additional email configuration.
 
-Never upload your `.env` file or email credentials to GitHub.
+Never upload your `.env` file or API credentials to GitHub.
+
+## Deployment
+
+- **Frontend:** Vercel
+- **Backend:** Railway
+
+## Live Project
+
+**Live Website:** https://aurelia-residences-umber.vercel.app/
+
+**GitHub Repository:** https://github.com/nishithaR-dev/aurelia-residences
 
 ## Author
 
